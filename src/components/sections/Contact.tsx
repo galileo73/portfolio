@@ -26,7 +26,7 @@ export default function Contact() {
 
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <a
-                href={`mailto:${profile.emails[0]}`}
+                href={`mailto:${profile.contactEmail}`}
                 className="px-6 py-3 rounded-xl border border-neutral-700 hover:border-white/70 transition"
               >
                 {t.contact.email}
@@ -36,7 +36,7 @@ export default function Contact() {
                 <a
                   href={profile.links.calendly}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="px-6 py-3 rounded-xl border border-neutral-700 hover:border-white/70 transition"
                 >
                   {t.contact.book}

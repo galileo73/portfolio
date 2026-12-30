@@ -33,7 +33,7 @@ export const bentoByLang = {
     },
     {
       title: "Ventures & Innovation",
-      desc: "NFT brand, experiments and digital distribution strategy.",
+      desc: "Independent AI products, game development and technology ventures.",
       chips: ["Brand", "Community", "Channels"],
     },
   ],
@@ -66,7 +66,7 @@ export const bentoByLang = {
     },
     {
       title: "Venture a inovace",
-      desc: "NFT brand, experimenty a strategie digitální distribuce.",
+      desc: "Nezávislé produkty AI, vývoj her a technologické projekty.",
       chips: ["Brand", "Komunita", "Kanály"],
     },
   ],

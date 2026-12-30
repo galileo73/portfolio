@@ -1,0 +1,14 @@
+# Third-party review (Beta)
+- Existing dependencies preserved: React, React DOM, React Icons, Framer Motion, Tailwind CSS, Vite and toolchain. Consult each installed license; package-lock.json is the dependency inventory.
+- Three.js (MIT), npm package; full license in docs/licenses/three-LICENSE.txt. Satellite models and cell/foil patterns created for this portfolio.
+- Earth textures (local copies; no network calls to providers at runtime):
+  - earth-day-2048.jpg — NASA Blue Marble: Next Generation, July 2004; acquired from @kingtech/react-globe@1.0.2 texture distribution.
+  - earth-clouds-2048.jpg — NASA Earth Observatory cloud composite, same distribution.
+  - earth-specular-2048.jpg — Natural Earth land/lake raster, same distribution.
+  - earth-night-2048.jpg — NASA imagery, acquired from earth-visualization@1.1.0, whose README identifies bundled NASA images as public domain.
+  - Source references: https://www.npmjs.com/package/@kingtech/react-globe/v/1.0.2 ; https://www.npmjs.com/package/earth-visualization/v/1.1.0 ; https://visibleearth.nasa.gov/collection/1484/blue-marble ; https://www.naturalearthdata.com/about/terms-of-use/
+  - Sources are credited; no upstream package code was imported. No NASA endorsement is implied. Earth imagery is historical, not live.
+- Profile photo supplied by the owner; social preview composed using the same original photo. Confirm rights before public release.
+- Project images generated for the portfolio and labeled concept illustrations. They do not represent real facilities or actual games/software.
+- Original audio generated with Sound for this portfolio, delivered as MP3; no existing music used. Private continuation excluded from the distribution.
+- Full transitive license inventory and final owner review remain open.
