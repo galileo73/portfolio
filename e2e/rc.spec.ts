@@ -44,3 +44,17 @@ test('no tracking or persistent settings, audio remains opt-in',async({page,cont
   expect(await context.cookies()).toEqual([]);
   expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length])).toEqual([0,0]);
 });
+
+test('privacy notice discloses the confirmed contact retention in both languages',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const notice=page.locator('.privacy-details');
+  await notice.locator('summary').click();
+  await expect(notice).toContainText('Gianluigi Rossi');
+  await expect(notice).toContainText('12 months after the last contact');
+  await expect(notice.getByRole('link',{name:'Netlify DPA'})).toHaveAttribute('href','https://www.netlify.com/gdpr-ccpa/');
+  await expect(notice.getByRole('link',{name:'Google data transfer frameworks'})).toBeVisible();
+  await page.getByRole('button',{name:'Přepnout jazyk do češtiny'}).click();
+  await expect(notice).toContainText('12 měsíců od posledního kontaktu');
+  await expect(notice.getByRole('link',{name:'Netlify DPA'})).toBeVisible();
+});
