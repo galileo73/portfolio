@@ -22,13 +22,15 @@ test('language, privacy and CV', async ({page,request})=>{
   await page.getByText('Privacy notice',{exact:true}).click(); await expect(page.getByText('This personal portfolio is operated',{exact:false})).toBeVisible();
   const cv=await request.get('/cv-public.pdf'); expect(cv.ok()).toBeTruthy(); expect(cv.headers()['content-type']).toContain('pdf');
 });
-test('no audio by default, control, 2D and reduced motion',async({page})=>{
+test('no audio by default, control and reduced motion',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'}); const sounds:string[]=[]; page.on('request',r=>{if(r.url().includes('/audio/'))sounds.push(r.url())});
  await page.goto('/'); await expect(page.getByRole('button',{name:'Sound off'})).toHaveAttribute('aria-pressed','false');
- expect(sounds).toHaveLength(0); await expect(page.locator('.orbital-render canvas')).toHaveCount(0);
+ expect(sounds).toHaveLength(0); await page.locator('.orbital-viewport').scrollIntoViewIfNeeded();
+ await expect(page.locator('.orbital-render[data-ready=true] canvas')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Play orbital animation'})).toBeVisible();
  await page.getByRole('button',{name:'Sound off'}).click(); await expect(page.getByRole('button',{name:'Sound on'})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:'Sound on'}).click(); await expect(page.getByRole('button',{name:'Sound off'})).toHaveAttribute('aria-pressed','false');
- await expect(page.getByRole('button',{name:'2D',exact:true})).toHaveAttribute('aria-pressed','false');
+ await expect(page.getByRole('button',{name:'3D',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 test('3D renders and user can disable it',async({page})=>{
  await page.goto('/'); await expect(page.locator('.orbital-render canvas')).toBeVisible(); await page.getByRole('button',{name:'Pause orbital animation'}).click();

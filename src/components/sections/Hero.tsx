@@ -13,8 +13,9 @@ const CompatibleOrbitalScene = lazy(() => import("../experience/CompatibleOrbita
 export default function Hero() {
   const { t, lang } = useI18n();
   const cs = lang === "cs";
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [paused, setPaused] = useState(false);
+  const [motionOverride,setMotionOverride] = useState(false);
   const [sound, setSound] = useState(false);
   const [audioPending,setAudioPending] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -43,7 +44,7 @@ export default function Hero() {
     if(audio.current)audio.current.volume=v;
   };
 
-  const [immersive, setImmersive] = useState(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [immersive, setImmersive] = useState(true);
   const sceneRef=useRef<HTMLDivElement>(null);
   const [sceneVisible,setSceneVisible]=useState(false);
   const [requested,setRequested]=useState(false);
@@ -66,9 +67,13 @@ export default function Hero() {
   const mountScene=immersive&&(sceneVisible||requested);
   const unavailable=immersive&&sceneStatus==="unavailable";
   const ready=immersive&&(sceneStatus==="ready"||unavailable);
-  // Respect the OS setting by default, but an explicit 3D activation is opt-in.
-  const allowAnimation=!reduced||requested;
-  const animated=!paused&&allowAnimation;
+  // Always prefer an interactive 3D scene; only automatic motion respects the OS setting.
+  const animated=!paused&&(!reduced||motionOverride);
+  const toggleAnimation=()=>{
+    if(animated){setPaused(true);return;}
+    setMotionOverride(true);
+    setPaused(false);
+  };
   const toggleScene=()=>{
     setRequested(true);
     if(unavailable){setSceneStatus("loading");setSceneKey(v=>v+1);return;}
@@ -106,7 +111,7 @@ export default function Hero() {
             <div className="orbital-bottom">
               <span>{cs ? "Ilustrační model · bez telemetrie" : "Illustrative model · no live telemetry"}</span>
               <div className="scene-controls">
-                {ready && allowAnimation && <button type="button" className="mini-control" aria-label={cs?(paused?"Spustit orbitální animaci":"Pozastavit orbitální animaci"):(paused?"Play orbital animation":"Pause orbital animation")} onClick={()=>setPaused(v=>!v)}>{paused?<FiPlay aria-hidden="true"/>:<FiPause aria-hidden="true"/>}</button>}
+                {ready && <button type="button" className="mini-control" aria-label={cs?(animated?"Pozastavit orbitální animaci":"Spustit orbitální animaci"):(animated?"Pause orbital animation":"Play orbital animation")} onClick={toggleAnimation}>{animated?<FiPause aria-hidden="true"/>:<FiPlay aria-hidden="true"/>}</button>}
                 {ready && <><button type="button" className="mini-control" aria-label={cs?"Zobrazit nebo skrýt oběžné dráhy":"Toggle orbital paths"} aria-pressed={paths} onClick={()=>setPaths(v=>!v)}><FiEye aria-hidden="true"/></button><button type="button" className="mini-control" aria-label={cs?"Přiblížit orbitální scénu":"Zoom orbital scene"} aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><FiMaximize2 aria-hidden="true"/></button></>}
                 <button type="button" className="mini-control" title={unavailable?(cs?"Znovu načíst 3D":"Retry 3D"):(cs?"Přepnout 2D/3D":"Toggle 2D/3D")} aria-pressed={immersive&&!unavailable} onClick={toggleScene}>{immersive&&!unavailable?"3D":"2D"}</button>
               </div>

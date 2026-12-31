@@ -34,3 +34,7 @@
 - Respect reduced motion by default; explicit 3D activation enables animation and pause control.
 - Added a lightweight interactive CPU sphere projection for browsers where WebGL cannot initialize; clear compatible-mode status and retry.
 - Added reduced-motion and forced-WebGL-failure tests, including WebKit mobile emulation. Physical iPhone acceptance remains required.
+
+## Default 3D mode — 2026-12-31
+- Prefer 3D on all devices, including iPhone with reduced motion enabled; render a static interactive globe when reduced motion is requested and expose an explicit Play button.
+- Preserve automatic CPU-compatible fallback on WebGL failure, lazy loading, manual 2D and paused controls. Test default mobile startup and reduced-motion behavior in Chromium and WebKit.
