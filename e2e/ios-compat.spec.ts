@@ -3,7 +3,9 @@ import {test,expect} from "@playwright/test";
 test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2,reducedMotion:"reduce"});
 
 test("explicit 3D activation enables motion even when OS requests reduced motion",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
+  expect(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   const scene=page.locator(".orbital-viewport");
   await scene.scrollIntoViewIfNeeded();
   await expect(scene.locator("canvas")).toHaveCount(0);
@@ -24,7 +26,9 @@ test("WebGL unavailable switches to an animated CPU-rendered globe",async({page}
       return Reflect.apply(getContext,this,[type,...args]);
     }});
   });
+  await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
+  expect(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   const scene=page.locator(".orbital-viewport");
   await scene.scrollIntoViewIfNeeded();
   await scene.getByRole("button",{name:"2D",exact:true}).click();
