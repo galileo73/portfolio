@@ -10,5 +10,5 @@
   - Sources are credited; no upstream package code was imported. No NASA endorsement is implied. Earth imagery is historical, not live.
 - Profile photo supplied by the owner; social preview composed using the same original photo. Confirm rights before public release.
 - Project images generated for the portfolio and labeled concept illustrations. They do not represent real facilities or actual games/software.
-- Original audio generated with Sound for this portfolio, delivered as MP3; no existing music used. Private continuation excluded from the distribution.
+- Original cinematic instrumental audio generated with Sound for this portfolio, delivered as a loop-mastered MP3; no existing music used. Private continuation and original WAV excluded from the public repository.
 - Full transitive license inventory and final owner review remain open.

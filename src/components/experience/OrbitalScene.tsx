@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-type Props = { animated: boolean; paths: boolean; zoom: boolean };
+export type SceneStatus = "loading" | "ready" | "unavailable";
+type Props = { animated: boolean; paths: boolean; zoom: boolean; onStatus: (status: SceneStatus) => void };
 const vertex = `varying vec2 vUV; varying vec3 vN; varying vec3 vP;
 void main(){vUV=uv; vN=normalize(mat3(modelMatrix)*normal); vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
-export default function OrbitalScene({ animated, paths, zoom }: Props) {
+export default function OrbitalScene({ animated, paths, zoom, onStatus }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const state = useRef({animated,paths,zoom});
   const wake=useRef<()=>void>(()=>{});
@@ -13,10 +14,12 @@ export default function OrbitalScene({ animated, paths, zoom }: Props) {
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    onStatus("loading");
+    const mobile = window.matchMedia("(any-pointer: coarse)").matches || window.innerWidth < 768;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power",preserveDrawingBuffer:false}); }
-    catch { return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,window.matchMedia("(pointer: coarse)").matches?1.25:1.5));
+    try { renderer = new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:mobile?"default":"low-power",preserveDrawingBuffer:false}); }
+    catch { onStatus("unavailable"); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,mobile?1:1.5));
     renderer.setClearColor(0x02070d);
     renderer.domElement.setAttribute("aria-hidden","true");
     element.appendChild(renderer.domElement);
@@ -27,18 +30,18 @@ export default function OrbitalScene({ animated, paths, zoom }: Props) {
     const system = new THREE.Group(); scene.add(system);
     const globe = new THREE.Group(); globe.rotation.z=.16; globe.rotation.y=-Math.PI/2; system.add(globe);
     const textures: THREE.Texture[] = [];
-    let alive = true, loaded = 0, failed = false, dirty = true;
+    let alive = true, loaded = 0, failed = false, dirty = true, ready = false;
     const loader = new THREE.TextureLoader();
     const load = (name:string, color=false) => {
       const t=loader.load("/visuals/earth/earth-"+name+"-2048.jpg",()=>{
         if(!alive)return;
         loaded++; dirty=true; wake.current();
-      },undefined,()=>{failed=true;delete element.dataset.ready;wake.current();});
+      },undefined,()=>{if(!alive)return;failed=true;delete element.dataset.ready;onStatus("unavailable");});
       if(color)t.colorSpace=THREE.SRGBColorSpace;
       t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); textures.push(t); return t;
     };
     const day=load("day",true), night=load("night",true), clouds=load("clouds"), spec=load("specular");
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(1.63,96,64),new THREE.ShaderMaterial({
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(1.63,mobile?48:96,mobile?32:64),new THREE.ShaderMaterial({
       uniforms:{dayMap:{value:day},nightMap:{value:night},specMap:{value:spec},sun:{value:sun}},
       vertexShader:vertex, fragmentShader:`uniform sampler2D dayMap,nightMap,specMap; uniform vec3 sun; varying vec2 vUV; varying vec3 vN,vP;
       void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP); float s=dot(n,sun); float d=smoothstep(-.14,.20,s);
@@ -50,7 +53,7 @@ export default function OrbitalScene({ animated, paths, zoom }: Props) {
       #include <colorspace_fragment>
       }`
     })); globe.add(earth);
-    const cloudLayer=new THREE.Mesh(new THREE.SphereGeometry(1.65,96,64),new THREE.ShaderMaterial({
+    const cloudLayer=new THREE.Mesh(new THREE.SphereGeometry(1.65,mobile?48:96,mobile?32:64),new THREE.ShaderMaterial({
       uniforms:{cloudMap:{value:clouds},sun:{value:sun}},vertexShader:vertex,transparent:true,depthWrite:false,
       fragmentShader:`uniform sampler2D cloudMap; uniform vec3 sun; varying vec2 vUV; varying vec3 vN,vP;
       void main(){float c=texture2D(cloudMap,vUV).r; float s=dot(normalize(vN),sun); float daylight=smoothstep(-.2,.25,s);
@@ -58,14 +61,14 @@ export default function OrbitalScene({ animated, paths, zoom }: Props) {
       #include <colorspace_fragment>
       }`
     }));globe.add(cloudLayer);
-    const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.685,80,48),new THREE.ShaderMaterial({
+    const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.685,mobile?40:80,mobile?28:48),new THREE.ShaderMaterial({
       uniforms:{sun:{value:sun}},vertexShader:vertex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
       fragmentShader:`uniform vec3 sun; varying vec3 vN,vP;void main(){vec3 n=normalize(vN);float rim=pow(1.-clamp(dot(n,normalize(cameraPosition-vP)),0.,1.),5.);float lit=smoothstep(-.2,.6,dot(n,sun));gl_FragColor=vec4(.10,.43,.85,rim*(.10+.55*lit));}`
     })); globe.add(atmosphere);
     let seed=412;
     const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
     const stars:number[]=[], colors:number[]=[];
-    for(let i=0;i<850;i++){stars.push((rand()-.5)*68,(rand()-.5)*68,-11-rand()*32);const b=.18+rand()*.65;colors.push(b*.83,b*.92,b);}
+    for(let i=0;i<(mobile?350:850);i++){stars.push((rand()-.5)*68,(rand()-.5)*68,-11-rand()*32);const b=.18+rand()*.65;colors.push(b*.83,b*.92,b);}
     const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.Float32BufferAttribute(stars,3));starGeo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
     scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({size:.045,vertexColors:true,transparent:true,opacity:.8,sizeAttenuation:true})));
     scene.add(new THREE.HemisphereLight(0xb9d6ff,0x151825,1.65));
@@ -127,10 +130,26 @@ export default function OrbitalScene({ animated, paths, zoom }: Props) {
     const resize=()=>{const w=element.clientWidth,h=element.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);dirty=true;wake.current();};
     const ro=new ResizeObserver(resize);ro.observe(element);resize();
     let visible=true;const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true;wake.current();},{rootMargin:"50px"});io.observe(element);
-    let dragging=false, lastX=0,lastY=0,yaw=0,pitch=0;
-    const down=(e:PointerEvent)=>{if(e.pointerType==="touch")return;dragging=true;lastX=e.clientX;lastY=e.clientY;element.setPointerCapture(e.pointerId);};
-    const move=(e:PointerEvent)=>{if(!dragging)return;yaw+=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.005,-.7,.7);lastX=e.clientX;lastY=e.clientY;dirty=true;wake.current();};
-    const up=()=>{dragging=false;};element.addEventListener("pointerdown",down);element.addEventListener("pointermove",move);element.addEventListener("pointerup",up);element.addEventListener("pointercancel",up);
+    let pointer: number | null=null, lastX=0,lastY=0,yaw=0,pitch=0, horizontal=false;
+    const down=(e:PointerEvent)=>{
+      if(!e.isPrimary || (e.pointerType==="mouse" && e.button!==0) || !ready)return;
+      pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;horizontal=e.pointerType!=="touch";
+      // pan-y in CSS preserves normal vertical scrolling and pinch zoom.
+      try{element.setPointerCapture(e.pointerId);}catch{/* pointer may already be released */}
+    };
+    const move=(e:PointerEvent)=>{
+      if(pointer!==e.pointerId)return;
+      const dx=e.clientX-lastX,dy=e.clientY-lastY;
+      if(e.pointerType==="touch"&&!horizontal){
+        if(Math.abs(dx)<5 || Math.abs(dx)<Math.abs(dy))return;
+        horizontal=true;
+      }
+      yaw+=dx*(e.pointerType==="touch"?.012:.006);
+      if(e.pointerType!=="touch")pitch=THREE.MathUtils.clamp(pitch+dy*.005,-.7,.7);
+      lastX=e.clientX;lastY=e.clientY;dirty=true;wake.current();
+    };
+    const up=(e:PointerEvent)=>{if(pointer===e.pointerId){pointer=null;horizontal=false;}};
+    element.addEventListener("pointerdown",down);element.addEventListener("pointermove",move);element.addEventListener("pointerup",up);element.addEventListener("pointercancel",up);element.addEventListener("lostpointercapture",up);
     let frame=0,last=0,elapsed=0,previous={...state.current};
     const schedule=()=>{if(!frame&&alive&&visible&&!document.hidden&&!failed&&loaded>=4)frame=requestAnimationFrame(render);};
     const render=(now:number)=>{
@@ -143,20 +162,21 @@ export default function OrbitalScene({ animated, paths, zoom }: Props) {
       previous={animated,paths,zoom};
       if(!visible||document.hidden||failed||loaded<4)return;
       if(!animated&&!dirty)return;
-      if(animated){elapsed+=dt;globe.rotation.y+=dt*.035;cloudLayer.rotation.y+=dt*.008;}
+      if(animated){elapsed+=dt;globe.rotation.y+=dt*.095;cloudLayer.rotation.y+=dt*.014;}
       system.rotation.y=yaw;system.rotation.x=pitch;
       const scroll=animated?Math.min(window.scrollY/800,1):0;
       camera.position.z=(zoom?6.5:8.5)*Math.max(1,1/camera.aspect);camera.position.y=.35+scroll*.24;camera.lookAt(0,0,0);
       for(const o of orbiters){const a=o.phase+elapsed*o.speed;o.ring.visible=paths;o.sat.position.set(Math.cos(a)*o.radius,0,Math.sin(a)*o.radius);o.sat.quaternion.copy(o.sat.parent!.quaternion.clone().invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.25,.36+Math.sin(a)*.25,a*.3))));}
-      renderer.render(scene,camera);element.dataset.ready="true";dirty=false;
+      try{renderer.render(scene,camera);}catch{failed=true;delete element.dataset.ready;onStatus("unavailable");return;}
+      element.dataset.ready="true";if(!ready){ready=true;onStatus("ready");}dirty=false;
       if(animated)schedule();
     };
     wake.current=()=>{dirty=true;schedule();};
     const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else{last=0;wake.current();}};
     document.addEventListener("visibilitychange",visibility);
     wake.current();
-    const onLost=(event:Event)=>{event.preventDefault();delete element.dataset.ready;failed=true;};renderer.domElement.addEventListener("webglcontextlost",onLost);
-    return()=>{alive=false;wake.current=()=>{};document.removeEventListener("visibilitychange",visibility);cancelAnimationFrame(frame);io.disconnect();ro.disconnect();element.removeEventListener("pointerdown",down);element.removeEventListener("pointermove",move);element.removeEventListener("pointerup",up);element.removeEventListener("pointercancel",up);renderer.domElement.removeEventListener("webglcontextlost",onLost);scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line||o instanceof THREE.Points){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});textures.forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove();delete element.dataset.ready;};
-  },[]);
+    const onLost=(event:Event)=>{event.preventDefault();delete element.dataset.ready;failed=true;onStatus("unavailable");};renderer.domElement.addEventListener("webglcontextlost",onLost);
+    return()=>{alive=false;wake.current=()=>{};document.removeEventListener("visibilitychange",visibility);cancelAnimationFrame(frame);io.disconnect();ro.disconnect();element.removeEventListener("pointerdown",down);element.removeEventListener("pointermove",move);element.removeEventListener("pointerup",up);element.removeEventListener("pointercancel",up);element.removeEventListener("lostpointercapture",up);renderer.domElement.removeEventListener("webglcontextlost",onLost);scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line||o instanceof THREE.Points){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});textures.forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove();delete element.dataset.ready;};
+  },[onStatus]);
   return <div ref={host} className="orbital-render" aria-hidden="true"/>;
 }

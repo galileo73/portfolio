@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: 'http://localhost:5173',
-    launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'] } : {},
+    launchOptions: { ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH}:{}), args: ['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'] },
     trace: 'on-first-retry',
   },
   webServer: {

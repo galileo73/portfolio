@@ -23,3 +23,8 @@
 - Revised EN/CZ privacy notice, security assessment and explicit publication gates. No tracking, Rewebra integration or live deployment.
 
 - Release preparation: owner-supplied profile photo, updated social-sharing card and corrected Maleficum spelling in the public CV.
+
+## RC mobile and audio refinement — 2026-12-31
+- Enabled single-finger horizontal drag, preserving vertical scroll and pinch zoom; earlier lazy initialization, lighter mobile WebGL rendering, explicit 2D fallback and retry status.
+- Replaced ambient music with an original loop-friendly cinematic piano-and-strings soundtrack; removed interface sound effects. Sound remains opt-in.
+- Added a mobile touch regression test; real-device Safari acceptance remains pending.

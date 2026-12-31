@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 test('offscreen 3D is deferred, then loads on demand',async({page})=>{
-  await page.setViewportSize({width:390,height:600});
+  await page.setViewportSize({width:390,height:500});
   const requests:string[]=[];
   page.on('request',r=>requests.push(r.url()));
   await page.goto('/');

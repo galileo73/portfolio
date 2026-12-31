@@ -164,7 +164,7 @@ header a[aria-current="location"]{color:#b4e9f4;text-decoration:underline;text-u
 .identity img{width:76px;height:76px;box-shadow:0 0 0 4px #a4d5e60b}
 .identity{margin-bottom:30px}
 .orbital-viewport{background:#02070d;border-color:#334757}
-.orbital-render{opacity:0;cursor:grab;touch-action:pan-y}
+.orbital-render{opacity:0;cursor:grab;touch-action:pan-y pinch-zoom}
 .orbital-render:active{cursor:grabbing}
 .orbital-render[data-ready="true"]{opacity:1}
 .orbital-viewport:has(.orbital-render:not([data-ready="true"])) .orbital-fallback{opacity:1}
@@ -213,3 +213,6 @@ input:focus-visible{outline:2px solid #8bd5e7;outline-offset:4px}
 /* RC: improve contrast of muted tags and metadata without changing the layout. */
 .text-neutral-500{color:#a1afbc}
 .privacy-details a{text-decoration:underline;text-underline-offset:2px;color:#b8e4ed}
+
+/* Touch exploration keeps the page's vertical scroll and pinch-to-zoom available. */
+@media (max-width:767px){.orbital-top{left:10px;font-size:10px;letter-spacing:.06em}.scene-hint{display:block;right:10px;top:18px;font-size:9px;max-width:110px;text-align:right}.orbital-render[data-ready="true"]{touch-action:pan-y pinch-zoom}}

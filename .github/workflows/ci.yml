@@ -31,3 +31,9 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+      - name: Install Chromium for mobile regression
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser regression tests
+        run: npm run test:e2e
