@@ -62,7 +62,9 @@ try {
    await page.setViewportSize({width,height:844});
    for(const lang of ['en','cs']){
       await page.getByRole('button',{name:lang==='en'?'Switch language to English':'Přepnout jazyk do češtiny'}).click();
-      const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);assert.equal(scrollWidth,width);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const layout=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(el=>{const box=el.getBoundingClientRect();return box.right>innerWidth+1&&box.width>0}).slice(0,8).map(el=>el.tagName+'.'+String(el.className).slice(0,100))}));
+      const scrollWidth=layout.scrollWidth;assert.equal(scrollWidth,width,`Overflow at ${width}px / ${lang}: ${layout.overflow.join(', ')}`);
       widths.push({width,lang,scrollWidth});
    }
  }

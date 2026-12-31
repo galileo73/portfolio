@@ -27,7 +27,7 @@ export default function Bento() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-6 auto-rows-auto">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 auto-rows-auto">
             {items.map((it, idx) => (
               <Card key={it.title} className={spans[idx] ?? "lg:col-span-6"}>
                 <div className="h-full p-6 flex flex-col justify-between">
