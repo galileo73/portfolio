@@ -17,13 +17,13 @@ export default function Reveal({ children, delay = 0 }: Props) {
       initial="hidden"
       whileInView="show"
       viewport={{
-        once: false,
-        amount: 0.25,
+        once: true,
+        amount: 0.05,
         margin: "0px 0px -10% 0px",
       }}
       variants={{
-        hidden: { opacity: 0, y: 14, filter: "blur(2px)" },
-        show: { opacity: 1, y: 0, filter: "blur(0px)" },
+        hidden: { opacity: 0.88, y: 10 },
+        show: { opacity: 1, y: 0 },
       }}
       transition={{ duration: 0.55, ease: "easeOut", delay }}
     >

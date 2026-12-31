@@ -49,8 +49,8 @@ export default function Projects() {
               <Card className="p-0">
                 <div className="grid lg:grid-cols-12">
                   {/* LEFT */}
-                  <div className="lg:col-span-4 p-8 border-b lg:border-b-0 lg:border-r border-neutral-900">
-                    <div className="flex items-start justify-between gap-4">
+                  <div className="lg:col-span-4 p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-neutral-900">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
                       <h3 className="text-xl font-semibold">{cs.title}</h3>
                       <Tag
                         tag={cs.tag}
@@ -99,7 +99,7 @@ export default function Projects() {
                   </div>
 
                   {/* RIGHT */}
-                  <div className="lg:col-span-8 p-8">
+                  <div className="lg:col-span-8 p-5 sm:p-8">
                     <div className="grid md:grid-cols-3 gap-6">
                       <div>
                         <p className="text-xs text-neutral-500 uppercase tracking-widest">

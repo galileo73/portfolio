@@ -32,3 +32,8 @@ test-results/
 # Temporary screenshots
 mobile-contact.png
 mobile-hero.png
+reports/
+.env
+.env.*
+
+.netlify/

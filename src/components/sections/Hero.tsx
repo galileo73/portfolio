@@ -1,181 +1,127 @@
+import { lazy, Suspense, useState, useRef, useEffect } from "react";
+import { useReducedMotion } from "framer-motion";
 import Container from "../layout/Container";
-import Reveal from "../ui/Reveal";
-import profileImg from "../../assets/profile.png";
-import cvPdf from "../../assets/curriculum/cv.pdf";
+import profileImg from "../../assets/profile.webp";
 import { useI18n } from "../../i18n/i18n-context";
 import { profile } from "../../data/profile";
-
-import { FaLinkedin, FaGithub, FaInstagram } from "react-icons/fa";
-import { SiOpensea } from "react-icons/si";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { FiArrowUpRight, FiDownload, FiPause, FiPlay, FiVolume2, FiVolumeX, FiEye, FiMaximize2 } from "react-icons/fi";
+import type { SceneStatus } from "../experience/OrbitalScene";
+const OrbitalScene = lazy(() => import("../experience/OrbitalScene"));
+const CompatibleOrbitalScene = lazy(() => import("../experience/CompatibleOrbitalScene"));
 
 export default function Hero() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const cs = lang === "cs";
+  const reduced = useReducedMotion() ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [paused, setPaused] = useState(false);
+  const [motionOverride,setMotionOverride] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [audioPending,setAudioPending] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [volume,setVolume] = useState(0.65);
+  const [audioError,setAudioError] = useState(false);
+  const [paths,setPaths] = useState(true);
+  const [zoom,setZoom] = useState(false);
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  const toggleSound = async () => {
+    if (sound) { audio.current?.pause(); setSound(false); return; }
+    if(audioPending)return;
+    setAudioPending(true);
+    setAudioError(false);
+    if(!audio.current) {
+      audio.current = new Audio("/audio/orbital-ambient-v2.mp3");
+      audio.current.loop = true;
+      audio.current.addEventListener("error",()=>{setSound(false);setAudioError(true);});
+    }
+    audio.current.volume = volume;
+    try { await audio.current.play(); setSound(true); }
+    catch { setSound(false); setAudioError(true); }
+    finally { setAudioPending(false); }
+  };
+  const changeVolume = (v:number) => {
+    setVolume(v);
+    if(audio.current)audio.current.volume=v;
+  };
 
+  const [immersive, setImmersive] = useState(true);
+  const sceneRef=useRef<HTMLDivElement>(null);
+  const [sceneVisible,setSceneVisible]=useState(false);
+  const [requested,setRequested]=useState(false);
+  const [sceneStatus,setSceneStatus]=useState<SceneStatus>("loading");
+  const [sceneKey,setSceneKey]=useState(0);
+  useEffect(()=>{
+    const el=sceneRef.current;
+    if(!el)return;
+    let timer:number|undefined;
+    const threshold=.20;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting||entry.intersectionRatio<threshold){window.clearTimeout(timer);return;}
+      // Paint the static poster first; never load the heavy scene offscreen.
+      window.clearTimeout(timer);
+      timer=window.setTimeout(()=>{setSceneVisible(true);observer.disconnect();},250);
+    },{threshold});
+    observer.observe(el);
+    return()=>{observer.disconnect();window.clearTimeout(timer);};
+  },[]);
+  const mountScene=immersive&&(sceneVisible||requested);
+  const unavailable=immersive&&sceneStatus==="unavailable";
+  const ready=immersive&&(sceneStatus==="ready"||unavailable);
+  // Always prefer an interactive 3D scene; only automatic motion respects the OS setting.
+  const animated=!paused&&(!reduced||motionOverride);
+  const toggleAnimation=()=>{
+    if(animated){setPaused(true);return;}
+    setMotionOverride(true);
+    setPaused(false);
+  };
+  const toggleScene=()=>{
+    setRequested(true);
+    if(unavailable){setSceneStatus("loading");setSceneKey(v=>v+1);return;}
+    if(!immersive)setSceneStatus("loading");
+    setImmersive(v=>!v);
+  };
   return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.05),transparent_55%)]" />
-
-      <Container>
-        <div className="pt-10 md:pt-12 pb-16 md:pb-20">
-          <div className="grid gap-10 lg:gap-12 items-start lg:grid-cols-[1.15fr_0.85fr]">
-            <div>
-              <Reveal>
-                <p className="text-sm text-neutral-400 tracking-wide">
-                  {t.hero.role}
-                </p>
-              </Reveal>
-
-              <Reveal delay={0.05}>
-                <h1 className="mt-5 text-5xl md:text-6xl xl:text-7xl font-bold leading-[1.02] tracking-tight whitespace-pre-line">
-                  {t.hero.title}
-                </h1>
-              </Reveal>
-
-              <Reveal delay={0.1}>
-                <p className="mt-6 text-lg text-neutral-400 max-w-2xl leading-relaxed">
-                  {t.hero.desc}
-                </p>
-              </Reveal>
-
-              <Reveal delay={0.15}>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a
-                    href="#experience"
-                    className="px-6 py-3 rounded-xl bg-white text-black font-medium hover:opacity-90 transition"
-                  >
-                    {t.hero.cta1}
-                  </a>
-
-                  <a
-                    href="#projects"
-                    className="px-6 py-3 rounded-xl border border-neutral-700 hover:border-white/70 transition"
-                  >
-                    {t.hero.cta2}
-                  </a>
-
-                  <a
-                    href="#contact"
-                    className="px-6 py-3 rounded-xl border border-neutral-800 hover:border-white/50 transition text-neutral-200"
-                  >
-                    {t.hero.cta3}
-                  </a>
-
-                  <a
-                    href={cvPdf}
-                    download
-                    className="px-6 py-3 rounded-xl border border-neutral-800 hover:border-white/50 transition text-neutral-200"
-                  >
-                    {t.hero.cv}
-                  </a>
-                </div>
-              </Reveal>
-
-              <Reveal delay={0.2}>
-                <div className="mt-8 flex flex-wrap gap-2 text-xs text-neutral-500">
-                  {t.hero.tags.map((x) => (
-                    <span
-                      key={x}
-                      className="border border-neutral-800 px-3 py-1 rounded-full"
-                    >
-                      {x}
-                    </span>
-                  ))}
-                </div>
-              </Reveal>
-            </div>
-
-            <Reveal delay={0.1}>
-              <div className="flex justify-center lg:justify-end">
-                <div className="w-full max-w-[520px]">
-                  <div className="relative rounded-2xl p-[1px]">
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/20 via-white/5 to-transparent" />
-
-                    <div className="relative rounded-2xl bg-neutral-950/70 backdrop-blur-xl border border-neutral-800 p-8 shadow-[0_0_60px_rgba(255,255,255,0.04)]">
-                      <div className="flex items-center gap-5">
-                        <img
-                          src={profileImg}
-                          alt={profile.name}
-                          className="w-28 h-28 md:w-32 md:h-32 rounded-2xl object-cover border border-neutral-800"
-                        />
-
-                        <div>
-                          <p className="text-sm text-neutral-400">
-                            {profile.name}
-                          </p>
-                          <p className="text-xl font-semibold">
-                            {t.hero.cardTitle}
-                          </p>
-                          <p className="text-sm text-neutral-500 mt-1">
-                            {t.hero.cardSubtitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-7 space-y-3">
-                        {t.hero.metrics.map((m) => (
-                          <div
-                            key={m.k}
-                            className="flex items-center justify-between rounded-xl border border-neutral-900 bg-black/30 px-4 py-3"
-                          >
-                            <span className="text-sm text-white">{m.k}</span>
-                            <span className="text-sm text-neutral-400">
-                              {m.v}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="mt-7 flex gap-3">
-                        <a
-                          href={profile.links.linkedin}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label="Open LinkedIn profile"
-                          className="hover-lift w-10 h-10 flex items-center justify-center rounded-xl border border-neutral-800 bg-black/20 hover:border-white/40 transition"
-                        >
-                          <FaLinkedin size={18} />
-                        </a>
-
-                        <a
-                          href={profile.links.github}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label="Open GitHub profile"
-                          className="hover-lift w-10 h-10 flex items-center justify-center rounded-xl border border-neutral-800 bg-black/20 hover:border-white/40 transition"
-                        >
-                          <FaGithub size={18} />
-                        </a>
-
-                        {profile.links.instagram && (
-                          <a
-                            href={profile.links.instagram}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="Open Instagram profile"
-                            className="hover-lift w-10 h-10 flex items-center justify-center rounded-xl border border-neutral-800 bg-black/20 hover:border-white/40 transition"
-                          >
-                            <FaInstagram size={18} />
-                          </a>
-                        )}
-
-                        {profile.links.opensea && (
-                          <a
-                            href={profile.links.opensea}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="Open OpenSea profile"
-                            className="hover-lift w-10 h-10 flex items-center justify-center rounded-xl border border-neutral-800 bg-black/20 hover:border-white/40 transition"
-                          >
-                            <SiOpensea size={18} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
+    <section id="home" className="hero-shell">
+      <Container className="hero-layout">
+        <div className="hero-copy">
+          <div className="identity"><img src={profileImg} alt={profile.name} width="76" height="76" decoding="async"/><div><strong>{profile.name}</strong><span>Prague · Europe</span></div></div>
+          <p className="eyebrow">{cs ? "Architekt kosmických systémů" : "Space systems architect & technical consultant"}</p>
+          <h1>{cs ? <>Inženýrství pro<br/><em>nové horizonty.</em></> : <>Engineering<br/>beyond <em>orbit.</em></>}</h1>
+          <p className="hero-description">{cs ? "Více než dvě desetiletí zkušeností s GNSS, kritickými systémy a bezpečnou digitální architekturou. Od kosmických programů k vlastním technologickým projektům." : "Two decades of mission-critical engineering. From GNSS and secure ground systems to independent digital products and new frontiers."}</p>
+          <div className="hero-actions">
+            <a className="action-primary" href="#experience">{t.hero.cta1}<FiArrowUpRight aria-hidden="true"/></a>
+            <a className="action-outline" href="#projects">{t.hero.cta2}</a>
+            <a className="action-outline" href="/cv-public.pdf" download><FiDownload aria-hidden="true"/>{t.hero.cv}</a>
           </div>
+          <div className="hero-links">
+            <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin aria-hidden="true"/></a>
+            <a href={profile.links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub aria-hidden="true"/></a>
+            <a href="#contact">{t.hero.cta3} <FiArrowUpRight aria-hidden="true"/></a>
+            <button type="button" className="sound-toggle" aria-pressed={sound} disabled={audioPending} aria-label={cs?(sound?"Zvuk zapnutý":"Zvuk vypnutý"):undefined} onClick={()=>void toggleSound()}>{sound?<FiVolume2 aria-hidden="true"/>:<FiVolumeX aria-hidden="true"/>} {cs?(sound?"Zvuk zapnutý":"Zvuk vypnutý"):(sound?"Sound on":"Sound off")}</button>
+            {sound && <label className="volume-control"><span>{cs?"Hlasitost":"Volume"}</span><input aria-label={cs?"Hlasitost":"Volume"} type="range" min="0" max="1" step=".05" value={volume} onChange={e=>changeVolume(Number(e.target.value))}/></label>}
+          </div>
+          {audioError && <p className="audio-error" role="status">{cs?"Zvuk nelze přehrát. Zkuste to znovu.":"Audio could not start. Tap Sound to retry."}</p>}
+        </div>
+        <div className="hero-visual">
+          <div className="orbital-viewport" ref={sceneRef}>
+            <div className="orbital-fallback" aria-hidden="true"><img src="/visuals/earth/orbital-poster.webp" alt="" width="573" height="579"/></div>
+            {mountScene && <Suspense fallback={null}>{unavailable?<CompatibleOrbitalScene animated={animated} paths={paths} zoom={zoom}/>:<OrbitalScene key={sceneKey} animated={animated} paths={paths} zoom={zoom} onStatus={setSceneStatus}/>}</Suspense>}
+            <div className="orbital-top"><span className="live-dot"/>{cs ? "Orbitální vizualizace" : "Orbital visualization"}</div>
+            {mountScene && <div className="scene-hint" role="status">{unavailable?(cs?"Kompatibilní režim · tažením otáčíte":"Compatible mode · swipe to rotate"):ready?(cs?"Tažením otáčíte":"Swipe / drag to rotate"):(cs?"Načítání 3D…":"Loading 3D…")}</div>}
+            <div className="orbital-bottom">
+              <span>{cs ? "Ilustrační model · bez telemetrie" : "Illustrative model · no live telemetry"}</span>
+              <div className="scene-controls">
+                {ready && <button type="button" className="mini-control" aria-label={cs?(animated?"Pozastavit orbitální animaci":"Spustit orbitální animaci"):(animated?"Pause orbital animation":"Play orbital animation")} onClick={toggleAnimation}>{animated?<FiPause aria-hidden="true"/>:<FiPlay aria-hidden="true"/>}</button>}
+                {ready && <><button type="button" className="mini-control" aria-label={cs?"Zobrazit nebo skrýt oběžné dráhy":"Toggle orbital paths"} aria-pressed={paths} onClick={()=>setPaths(v=>!v)}><FiEye aria-hidden="true"/></button><button type="button" className="mini-control" aria-label={cs?"Přiblížit orbitální scénu":"Zoom orbital scene"} aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><FiMaximize2 aria-hidden="true"/></button></>}
+                <button type="button" className="mini-control" title={unavailable?(cs?"Znovu načíst 3D":"Retry 3D"):(cs?"Přepnout 2D/3D":"Toggle 2D/3D")} aria-pressed={immersive&&!unavailable} onClick={toggleScene}>{immersive&&!unavailable?"3D":"2D"}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="hero-metrics">
+          <div><strong>20+</strong><span>{cs?"let inženýrství":"years in engineering"}</span></div>
+          <div><strong>GNSS</strong><span>{cs?"Galileo a pozemní segment":"Galileo & ground segment"}</span></div>
+          <div><strong>{cs?"Bezpečnost":"Assurance"}</strong><span>{cs?"Architektura · rizika":"Architecture · risk · validation"}</span></div>
         </div>
       </Container>
     </section>

@@ -10,10 +10,11 @@ export type ExperienceItem = {
 
 export const experienceByLang = {
   en: [
+    {"start": "2024-03-01", "end": null, "role": "Ground Segment Infrastructure & Operations Expert", "company": "EUSPA via ATG Europe BV", "city": "Prague", "country": "Czechia", "highlights": ["Ground segment engineering and operational readiness support for European space programmes.", "Technical reviews, risk and dependency management, validation and programme governance."]},
     {
       start: "2024-01-01",
       end: null,
-      role: "Engineer",
+      role: "Sentinel-6 Processing Infrastructure Engineer",
       company: "Exprivia | EUMETSAT, Germany",
       city: "Prague",
       country: "Czechia",
@@ -239,10 +240,11 @@ export const experienceByLang = {
   ],
 
   cs: [
+    {"start": "2024-03-01", "end": null, "role": "Expert na infrastrukturu a provoz pozemního segmentu", "company": "EUSPA prostřednictvím ATG Europe BV", "city": "Prague", "country": "Czechia", "highlights": ["Podpora inženýrství a provozní připravenosti pozemního segmentu evropských kosmických programů.", "Technické revize, řízení rizik a závislostí, validace a řízení programu."]},
     {
       start: "2024-01-01",
       end: null,
-      role: "Engineer",
+      role: "Sentinel-6 Processing Infrastructure Engineer",
       company: "Exprivia | EUMETSAT, Germany",
       city: "Prague",
       country: "Czechia",

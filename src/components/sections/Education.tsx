@@ -22,16 +22,16 @@ export default function Education() {
           />
         </Reveal>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {list.map((e) => (
             <Reveal
               key={`${e.title}-${e.institution}-${e.year ?? e.period ?? ""}`}
               delay={0.05}
             >
               <Card>
-                <div className="p-8">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
+                <div className="p-5 sm:p-8">
+                  <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div className="min-w-0">
                       <h3 className="text-lg font-semibold">{e.title}</h3>
                       <p className="mt-2 text-neutral-400">{e.institution}</p>
                       <p className="mt-1 text-sm text-neutral-500">
