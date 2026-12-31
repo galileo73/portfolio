@@ -32,8 +32,11 @@ jobs:
       - name: Run production build
         run: npm run build
 
-      - name: Install Chromium for mobile regression
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium and WebKit for mobile regression
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Run browser regression tests
         run: npm run test:e2e
+
+      - name: Run iPhone WebKit compatibility tests
+        run: npx playwright test -c playwright.webkit.config.ts

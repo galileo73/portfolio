@@ -8,6 +8,7 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { FiArrowUpRight, FiDownload, FiPause, FiPlay, FiVolume2, FiVolumeX, FiEye, FiMaximize2 } from "react-icons/fi";
 import type { SceneStatus } from "../experience/OrbitalScene";
 const OrbitalScene = lazy(() => import("../experience/OrbitalScene"));
+const CompatibleOrbitalScene = lazy(() => import("../experience/CompatibleOrbitalScene"));
 
 export default function Hero() {
   const { t, lang } = useI18n();
@@ -63,8 +64,11 @@ export default function Hero() {
     return()=>{observer.disconnect();window.clearTimeout(timer);};
   },[]);
   const mountScene=immersive&&(sceneVisible||requested);
-  const ready=immersive&&sceneStatus==="ready";
   const unavailable=immersive&&sceneStatus==="unavailable";
+  const ready=immersive&&(sceneStatus==="ready"||unavailable);
+  // Respect the OS setting by default, but an explicit 3D activation is opt-in.
+  const allowAnimation=!reduced||requested;
+  const animated=!paused&&allowAnimation;
   const toggleScene=()=>{
     setRequested(true);
     if(unavailable){setSceneStatus("loading");setSceneKey(v=>v+1);return;}
@@ -95,16 +99,16 @@ export default function Hero() {
         </div>
         <div className="hero-visual">
           <div className="orbital-viewport" ref={sceneRef}>
-            <div className="orbital-fallback" aria-hidden="true"><div className="fallback-globe"/></div>
-            {mountScene && <Suspense fallback={null}><OrbitalScene key={sceneKey} animated={!paused && !reduced} paths={paths} zoom={zoom} onStatus={setSceneStatus}/></Suspense>}
+            <div className="orbital-fallback" aria-hidden="true"><img src="/visuals/earth/orbital-poster.webp" alt="" width="573" height="579"/></div>
+            {mountScene && <Suspense fallback={null}>{unavailable?<CompatibleOrbitalScene animated={animated} paths={paths} zoom={zoom}/>:<OrbitalScene key={sceneKey} animated={animated} paths={paths} zoom={zoom} onStatus={setSceneStatus}/>}</Suspense>}
             <div className="orbital-top"><span className="live-dot"/>{cs ? "Orbitální vizualizace" : "Orbital visualization"}</div>
-            {mountScene && <div className="scene-hint" role="status">{unavailable?(cs?"3D nedostupné · opakujte":"3D unavailable · retry"):ready?(cs?"Tažením otáčíte":"Swipe / drag to rotate"):(cs?"Načítání 3D…":"Loading 3D…")}</div>}
+            {mountScene && <div className="scene-hint" role="status">{unavailable?(cs?"Kompatibilní režim · tažením otáčíte":"Compatible mode · swipe to rotate"):ready?(cs?"Tažením otáčíte":"Swipe / drag to rotate"):(cs?"Načítání 3D…":"Loading 3D…")}</div>}
             <div className="orbital-bottom">
               <span>{cs ? "Ilustrační model · bez telemetrie" : "Illustrative model · no live telemetry"}</span>
               <div className="scene-controls">
-                {ready && !reduced && <button type="button" className="mini-control" aria-label={cs?(paused?"Spustit orbitální animaci":"Pozastavit orbitální animaci"):(paused?"Play orbital animation":"Pause orbital animation")} onClick={()=>setPaused(v=>!v)}>{paused?<FiPlay aria-hidden="true"/>:<FiPause aria-hidden="true"/>}</button>}
+                {ready && allowAnimation && <button type="button" className="mini-control" aria-label={cs?(paused?"Spustit orbitální animaci":"Pozastavit orbitální animaci"):(paused?"Play orbital animation":"Pause orbital animation")} onClick={()=>setPaused(v=>!v)}>{paused?<FiPlay aria-hidden="true"/>:<FiPause aria-hidden="true"/>}</button>}
                 {ready && <><button type="button" className="mini-control" aria-label={cs?"Zobrazit nebo skrýt oběžné dráhy":"Toggle orbital paths"} aria-pressed={paths} onClick={()=>setPaths(v=>!v)}><FiEye aria-hidden="true"/></button><button type="button" className="mini-control" aria-label={cs?"Přiblížit orbitální scénu":"Zoom orbital scene"} aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><FiMaximize2 aria-hidden="true"/></button></>}
-                <button type="button" className="mini-control" title={unavailable?(cs?"Znovu načíst 3D":"Retry 3D"):(cs?"Přepnout 2D/3D":"Toggle 2D/3D")} aria-pressed={immersive&&!unavailable} onClick={toggleScene}>{immersive?"3D":"2D"}</button>
+                <button type="button" className="mini-control" title={unavailable?(cs?"Znovu načíst 3D":"Retry 3D"):(cs?"Přepnout 2D/3D":"Toggle 2D/3D")} aria-pressed={immersive&&!unavailable} onClick={toggleScene}>{immersive&&!unavailable?"3D":"2D"}</button>
               </div>
             </div>
           </div>

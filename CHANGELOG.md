@@ -28,3 +28,9 @@
 - Enabled single-finger horizontal drag, preserving vertical scroll and pinch zoom; earlier lazy initialization, lighter mobile WebGL rendering, explicit 2D fallback and retry status.
 - Replaced ambient music with an original loop-friendly cinematic piano-and-strings soundtrack; removed interface sound effects. Sound remains opt-in.
 - Added a mobile touch regression test; real-device Safari acceptance remains pending.
+
+## iOS compatibility refinement — 2026-12-31
+- Hide embedded UI from the legacy static orbital poster so the live localized labels appear only once.
+- Respect reduced motion by default; explicit 3D activation enables animation and pause control.
+- Added a lightweight interactive CPU sphere projection for browsers where WebGL cannot initialize; clear compatible-mode status and retry.
+- Added reduced-motion and forced-WebGL-failure tests, including WebKit mobile emulation. Physical iPhone acceptance remains required.

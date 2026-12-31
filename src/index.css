@@ -168,7 +168,9 @@ header a[aria-current="location"]{color:#b4e9f4;text-decoration:underline;text-u
 .orbital-render:active{cursor:grabbing}
 .orbital-render[data-ready="true"]{opacity:1}
 .orbital-viewport:has(.orbital-render:not([data-ready="true"])) .orbital-fallback{opacity:1}
-.orbital-fallback{background:#02070d url("/visuals/earth/orbital-poster.webp") center/contain no-repeat;opacity:1}
+.orbital-fallback{background:#02070d;opacity:1}
+/* The legacy poster is a screenshot: clip its baked UI so only the live localized controls appear. */
+.orbital-fallback img{position:absolute;inset:0;margin:auto;display:block;width:auto;height:auto;max-width:100%;max-height:100%;clip-path:inset(7% 0 11% 0);object-fit:contain;pointer-events:none}
 .orbital-viewport:has(.orbital-render[data-ready="true"]) .orbital-fallback{opacity:0}
 .fallback-globe{display:none}
 .orbital-top,.orbital-bottom{pointer-events:none}
