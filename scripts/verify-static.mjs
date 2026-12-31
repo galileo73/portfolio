@@ -74,7 +74,11 @@ try {
  assert.equal(audioRequests.length,0);
  assert.equal((await context.cookies()).length,0);
  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
- assert.deepEqual(external,[]);assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+ // Netlify injects its review iframe only on deploy-preview aliases. CSP must block it;
+ // no external requests are permitted. Report the exact expected platform message separately.
+ const previewDrawerBlock=m=>hosted&&new URL(origin).hostname.startsWith('deploy-preview-')&&m.startsWith("Framing 'https://app.netlify.com/' violates the following Content Security Policy directive:")&&m.includes('The request has been blocked.');
+ const blockedPreviewDrawerMessages=errors.filter(previewDrawerBlock);
+ assert.deepEqual(external,[]);assert.deepEqual(errors.filter(m=>!previewDrawerBlock(m)),[]);assert.deepEqual(failed,[]);
  assert.equal((await context.request.get(origin+'/cv-public.pdf')).status(),200);
  const canonical='https://gianluigi-rossi-portfolio.netlify.app/';
  const sitemap=await context.request.get(origin+'/sitemap.xml');assert.equal(sitemap.status(),200);assert.ok((await sitemap.text()).includes('<loc>'+canonical+'</loc>'));
@@ -102,5 +106,5 @@ try {
    return {dclMs:Math.round(n.domContentLoadedEventEnd),loadMs:Math.round(n.loadEventEnd),lcpMs:Math.round(window.__portfolioMetrics.lcp),cls:Number(window.__portfolioMetrics.cls.toFixed(3)),transferBytes:resources.reduce((sum,r)=>sum+r.transferSize,n.transferSize),resourceCount:resources.length};
  });
  await mobile.close();
- console.log(JSON.stringify({httpStatus:response.status(),cspHash:hash,securityHeaders:'PASS',immutableAssets:'PASS',responsive:widths,externalRequests:external.length,consoleErrors:errors.length,failedResponses:failed.length,cookies:0,localStorage:0,sessionStorage:0,audioRequestsBeforeOptIn:audioRequests.length,cvRobotsSitemap:'PASS',seoMetadata:'PASS',httpsOnlyChecks:hosted?'PASS':'NOT APPLICABLE (loopback)',performanceLabUnthrottledMobile:performance},null,2));
+ console.log(JSON.stringify({httpStatus:response.status(),cspHash:hash,securityHeaders:'PASS',immutableAssets:'PASS',responsive:widths,externalRequests:external.length,consoleErrors:errors.filter(m=>!previewDrawerBlock(m)).length,blockedPreviewDrawerCspMessages:blockedPreviewDrawerMessages.length,failedResponses:failed.length,cookies:0,localStorage:0,sessionStorage:0,audioRequestsBeforeOptIn:audioRequests.length,cvRobotsSitemap:'PASS',seoMetadata:'PASS',httpsOnlyChecks:hosted?'PASS':'NOT APPLICABLE (loopback)',performanceLabUnthrottledMobile:performance},null,2));
 }finally{await browser.close();}
